@@ -1,0 +1,7 @@
+/xine
+/panel_proto
+build/
+obj/
+dist/
+*.hpkg
+*.o
