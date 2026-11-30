@@ -1,0 +1,19 @@
+// xine.rdef: the application's resources (signature, version, file types, icon).
+resource app_signature "application/x-vnd.xine-player";
+resource app_flags B_MULTIPLE_LAUNCH;
+resource app_version {
+	major = 0,
+	middle = 1,
+	minor = 0,
+	variety = B_APPV_ALPHA,
+	internal = 0,
+	short_info = "xine",
+	long_info = "xine 0.1.0, a native player with xine-ui's look, built on xine-lib"
+};
+// Tracker offers xine for these
+resource file_types message {
+	"types" = "video",
+	"types" = "audio",
+	"types" = "audio/x-mpegurl"
+};
+#include "xine-icon.rdef"
