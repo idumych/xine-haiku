@@ -1,0 +1,3 @@
+xine plays video and audio files, discs and streams with xine-lib, in windows that look exactly like xine-ui with its default xinetic skin: the panel, playlist editor, video and audio controls and MRL browser are drawn from xine-ui's own skin files. Setup and the event sender use native Haiku controls.
+
+It needs the xine_lib package (xine-lib with Haiku output plugins), released beside it.

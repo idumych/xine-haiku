@@ -20,11 +20,16 @@ It needs xine-lib with the Haiku audio and video output plugins (`haiku` branch 
 | xine-ui key bindings, Alt shortcuts | done |
 | Other skins | not offered yet (only xinetic is bundled) |
 
-Haiku only: it uses xine-lib's Haiku output plugins and the Haiku API directly.
+## Platforms
+
+Haiku R1/beta6 and Renku OS, x86_64. Not yet: Linux (Cosmoe) and VitruvianOS, because xine-lib's
+outputs exist only for Haiku so far, and Renku arm64, which needs xine-lib and its codecs
+cross-built.
 
 ## Build
 
-On Haiku, with xine-lib installed (by default from `$HOME/xine-sys`; set `XINE_PREFIX`):
+On Haiku, with the xine_lib_devel package installed (or your own xine-lib build, found through
+`PKG_CONFIG_PATH`):
 
     make            # ./xine
     make test       # host checks of the portable core (any OS)

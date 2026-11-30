@@ -5,3 +5,5 @@ obj/
 dist/
 *.hpkg
 *.o
+.haiku-headers/
+.xine-headers/

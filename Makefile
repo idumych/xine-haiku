@@ -1,7 +1,10 @@
 # xine (native Haiku player). Haiku/Renku for now; other platforms come with onboarding.
 #   make            the app
 #   make test       host checks of the portable core (any OS)
-XINE_PREFIX ?= $(HOME)/xine-sys
+# xine-lib through pkg-config: the xine_lib_devel package, or a build of your own
+# (PKG_CONFIG_PATH=$HOME/xine-sys/lib/pkgconfig)
+XINE_CFLAGS ?= $(shell pkg-config --cflags libxine 2>/dev/null)
+XINE_LIBS ?= $(shell pkg-config --libs libxine 2>/dev/null || echo -lxine)
 CXX ?= g++
 override CXXFLAGS += -std=c++17 -O2 -Wall
 APP := xine
@@ -11,8 +14,8 @@ HAIKU_SRC := $(CORE) src/SkinPainter.cpp src/SkinView.cpp src/PanelWindow.cpp \
 	src/SkinList.cpp src/PlaylistWindow.cpp src/ControlWindows.cpp src/MrlWindow.cpp src/SetupWindow.cpp src/EventSender.cpp src/Keys.cpp src/VideoWindow.cpp src/Player.cpp src/App.cpp
 
 $(APP): $(HAIKU_SRC) src/*.h obj/$(APP).rsrc
-	$(CXX) $(CXXFLAGS) -I$(XINE_PREFIX)/include $(HAIKU_SRC) -o $@ \
-		-L$(XINE_PREFIX)/lib -lxine -lbe -ltracker -ltranslation $(LDFLAGS)
+	$(CXX) $(CXXFLAGS) $(XINE_CFLAGS) $(HAIKU_SRC) -o $@ \
+		$(XINE_LIBS) -lbe -ltracker -ltranslation $(LDFLAGS)
 	xres -o $@ obj/$(APP).rsrc
 	mimeset -f $@
 
