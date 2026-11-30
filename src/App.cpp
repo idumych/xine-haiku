@@ -5,6 +5,11 @@
 #include <sstream>
 
 #include <Alert.h>
+#if __has_include(<AboutWindow.h>)
+#	include <AboutWindow.h>
+#else
+#	include <private/interface/AboutWindow.h>  // R1/beta6 ships it only as a private header
+#endif
 #include <BitmapStream.h>
 #include <File.h>
 #include <TranslatorRoster.h>
@@ -42,6 +47,7 @@ public:
 	void RefsReceived(BMessage* message) override;
 	void MessageReceived(BMessage* message) override;
 	bool QuitRequested() override;
+	void AboutRequested() override;
 
 private:
 	bool PlayEntry(int index, int step = 1);  // a failing entry is skipped in step's direction
@@ -488,6 +494,19 @@ void App::MessageReceived(BMessage* m)
 			return;
 	}
 	UpdatePanel();
+}
+
+void App::AboutRequested()
+{
+	BAboutWindow* about = new BAboutWindow("xine", kSignature);
+	about->SetVersion("0.1.0");
+	about->AddDescription("A media player built on xine-lib, with the look of xine-ui and its xinetic skin.");
+	// not AddCopyright(): it adds "All Rights Reserved", which the GPL contradicts
+	const char* copyright[] = {"\xC2\xA9 2026 Ian",
+		"\xC2\xA9 2000-2022 the xine project (xine-lib, xine-ui and the xinetic skin)", NULL};
+	about->AddText("Copyright", copyright);
+	about->AddExtraInfo("GNU General Public License, version 2 or later.");
+	about->Show();
 }
 
 bool App::QuitRequested()

@@ -28,7 +28,7 @@ The video control window; saturation, brightness and contrast are what the Haiku
 | Video control, audio control (equalizer, amplification) | done |
 | MRL browser with file filters | done |
 | Setup (xine's configuration), event sender, snapshot | done |
-| xine-ui key bindings, Alt shortcuts | done |
+| xine-ui key bindings, Alt shortcuts, right-click menu, About window | done |
 | Other skins | not offered yet (only xinetic is bundled) |
 
 ## Platforms

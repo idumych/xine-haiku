@@ -51,12 +51,14 @@ void VideoView::FrameOutput(void* user, int, int, double, int* dest_x, int* dest
 	*dest_pixel_aspect = 1.0;
 }
 
-void VideoView::MouseDown(BPoint)
+void VideoView::MouseDown(BPoint where)
 {
 	int32 buttons = 0;
 	Window()->CurrentMessage()->FindInt32("buttons", &buttons);
 	// xine-ui: a click in the video window shows or hides the panel
-	if (buttons & B_PRIMARY_MOUSE_BUTTON)
+	if (buttons & B_SECONDARY_MOUSE_BUTTON)
+		ShowPlayerMenu(ConvertToScreen(where));
+	else if (buttons & B_PRIMARY_MOUSE_BUTTON)
 		be_app->PostMessage(kCmdTogglePanel);
 }
 

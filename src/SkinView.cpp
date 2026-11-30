@@ -269,6 +269,12 @@ void SkinView::KeyDown(const char* bytes, int32 count)
 
 void SkinView::MouseDown(BPoint where)
 {
+	int32 buttons = 0;
+	Window()->CurrentMessage()->FindInt32("buttons", &buttons);
+	if (buttons & B_SECONDARY_MOUSE_BUTTON) {  // xine-ui: the right button opens its menu anywhere
+		ShowPlayerMenu(ConvertToScreen(where));
+		return;
+	}
 	int index;
 	Widget* w = HitTest(where, &index);
 	if (w && w->kind == Widget::kInput) {
