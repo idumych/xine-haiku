@@ -31,7 +31,6 @@ enum {
 	kCmdSpuPrev = 'cSpP',
 	kCmdToggleRuntime = 'cRtm',
 	kCmdAutoPlay = 'cAut',
-	kCmdNotYet = 'cNYt',     // a window that isn't ported yet ("name": which)
 	kCmdPlaylist = 'cPlE',   // show / hide the playlist editor
 	kCmdControl = 'cVCt',    // the video control window
 	kCmdAudioControl = 'cACt',

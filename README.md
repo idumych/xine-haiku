@@ -12,7 +12,7 @@ It needs xine-lib with the Haiku audio and video output plugins (`haiku` branch 
 
 | Part | State |
 |---|---|
-| Panel, video window, full screen | done, compared with xine-ui screenshots |
+| Panel, video window, full screen | done; panel and skinned windows compared with xine-ui screenshots |
 | Playlist editor, next/previous, M3U load/save | done |
 | Video control, audio control (equalizer, amplification) | done |
 | MRL browser with file filters | done |

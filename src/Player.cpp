@@ -17,6 +17,11 @@ Player::Player()
 
 Player::~Player()
 {
+	Close();
+}
+
+void Player::Close()
+{
 	if (fStream) {
 		xine_close(fStream);
 		xine_event_dispose_queue(fQueue);
@@ -28,6 +33,10 @@ Player::~Player()
 		xine_close_video_driver(fXine, fVideo);
 	if (fXine)
 		xine_exit(fXine);
+	fStream = nullptr;
+	fAudio = nullptr;
+	fVideo = nullptr;
+	fXine = nullptr;
 }
 
 bool Player::Init(BView* video, void* userData,
@@ -83,6 +92,7 @@ void Player::Event(void* user, const xine_event_t* event)
 			BMessage m(kMsgFormatChange);
 			m.AddInt32("width", d->width);
 			m.AddInt32("height", d->height);
+			m.AddInt32("aspect", d->aspect);
 			p->fTarget->PostMessage(&m);
 			break;
 		}
@@ -196,7 +206,7 @@ bool Player::PosLength(int* pos, int* msecs, int* length) const
 }
 
 int Player::Speed() const { return xine_get_param(fStream, XINE_PARAM_FINE_SPEED); }
-int Player::Status() const { return xine_get_status(fStream); }
+int Player::Status() const { return fStream ? xine_get_status(fStream) : XINE_STATUS_IDLE; }
 
 void Player::Expose()
 {
@@ -204,13 +214,17 @@ void Player::Expose()
 		xine_port_send_gui_data(fVideo, XINE_GUI_SEND_EXPOSE_EVENT, NULL);
 }
 
+static std::vector<std::string> ToVector(const char* const* p)
+{
+	std::vector<std::string> v;
+	for (; p && *p; p++)
+		v.push_back(*p);
+	return v;
+}
+
 std::vector<std::string> Player::AutoplayIds() const
 {
-	std::vector<std::string> ids;
-	const char* const* p = xine_get_autoplay_input_plugin_ids(fXine);
-	for (; p && *p; p++)
-		ids.push_back(*p);
-	return ids;
+	return ToVector(xine_get_autoplay_input_plugin_ids(fXine));
 }
 
 std::vector<std::string> Player::AutoplayMrls(const std::string& id) const
@@ -225,11 +239,7 @@ std::vector<std::string> Player::AutoplayMrls(const std::string& id) const
 
 std::vector<std::string> Player::BrowseIds() const
 {
-	std::vector<std::string> ids;
-	const char* const* p = xine_get_browsable_input_plugin_ids(fXine);
-	for (; p && *p; p++)
-		ids.push_back(*p);
-	return ids;
+	return ToVector(xine_get_browsable_input_plugin_ids(fXine));
 }
 
 std::vector<Player::Entry> Player::Browse(const std::string& id, const std::string& origin) const

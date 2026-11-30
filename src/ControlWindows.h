@@ -3,6 +3,7 @@
 
 #include <Window.h>
 
+#include "SkinList.h"
 #include "SkinView.h"
 
 class Player;
@@ -29,6 +30,7 @@ public:
 private:
 	Player* fPlayer;
 	Widget* fSliders[7] = {};
+	SkinList fSkins;
 };
 
 class AudioControlWindow : public SkinWindow {

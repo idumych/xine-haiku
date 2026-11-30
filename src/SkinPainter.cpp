@@ -2,6 +2,8 @@
 // label.c, button_list.c in xine-ui 0.99.14), on a BView.
 #include "SkinPainter.h"
 
+#include "geometry.h"
+
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -132,22 +134,17 @@ void SkinPainter::Slider(BView* v, const SkinElement& e, int value, int lower, i
 	int x = e.GetInt("coords.x"), y = e.GetInt("coords.y");
 	DrawPart(v, bg.file, bg.x, bg.y, bw, bh, x, y);
 
-	int range = upper - lower, val = value - lower;
-	if (range <= 0)
+	bool vertical = e.Get("slider.type") == "vertical";
+	int pos = SliderPos(vertical, vertical ? bh : bw, vertical ? ph : pw, value, lower, upper);
+	if (pos < 0)
 		return;
-	if (e.Get("slider.type") == "vertical") {
-		bool bar = ph == bh;
-		int pos = bh - (bar ? 0 : ph);
-		pos -= (val * pos + range / 2) / range;
-		if (bar)
+	if (vertical) {
+		if (ph == bh)  // bar mode: filled from pos down
 			DrawPart(v, pad.file, pad.x + state * pw, pad.y + pos, pw, ph - pos, x, y + pos);
 		else
 			DrawPart(v, pad.file, pad.x + state * pw, pad.y, pw, ph, x, y + pos);
 	} else {
-		bool bar = pw == bw;
-		int pos = bw - (bar ? 0 : pw);
-		pos = (val * pos + range / 2) / range;
-		if (bar)
+		if (pw == bw)  // bar mode: filled up to pos
 			DrawPart(v, pad.file, pad.x + state * pw, pad.y, pos, ph, x, y);
 		else
 			DrawPart(v, pad.file, pad.x + state * pw, pad.y, pw, ph, x + pos, y);
@@ -374,25 +371,11 @@ void SkinPainter::SliderSizes(const SkinElement& e, int* bw, int* bh, int* pw, i
 
 int SkinPainter::SliderValue(const SkinElement& e, BPoint where, int lower, int upper)
 {
-	int bw, bh, pw, ph, value;
+	int bw, bh, pw, ph;
 	SliderSizes(e, &bw, &bh, &pw, &ph);
-	if (e.Get("slider.type") == "vertical") {
-		int y = (int)where.y, height = bh;
-		if (ph != bh) {
-			y -= ph >> 1;
-			height -= ph;
-		}
-		value = ((upper - lower) * (height - y) + (height >> 1)) / height;
-	} else {
-		int x = (int)where.x, width = bw;
-		if (pw != bw) {
-			x -= pw >> 1;
-			width -= pw;
-		}
-		value = ((upper - lower) * x + (width >> 1)) / width;
-	}
-	value += lower;
-	return value < lower ? lower : value > upper ? upper : value;
+	if (e.Get("slider.type") == "vertical")
+		return SliderValueAt(true, bh, ph, (int)where.y, lower, upper);
+	return SliderValueAt(false, bw, pw, (int)where.x, lower, upper);
 }
 
 void SkinPainter::LabelCell(const SkinElement& e, int* cw, int* ch)

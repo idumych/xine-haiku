@@ -25,6 +25,9 @@ public:
 	const std::string& ConfigFile() const { return fConfigFile; }
 	void SaveConfig() { xine_config_save(fXine, fConfigFile.c_str()); }
 
+	// shuts xine down; after this only Status() (idle) and Expose() (nothing) may be called
+	void Close();
+
 	bool Open(const char* mrl);
 	void Play();
 	void TogglePause();

@@ -26,6 +26,8 @@ int main(int argc, char** argv)
 	PixFormat f = s.FormatFor("LettersA.png");
 	assert(f.charsPerRow == 32 && f.Count() == 192 && f.Index('0') == 16 && f.Index(160) == 96);
 	assert(Skin::ParseFormat("(32!32-127)").Count() == 96);
+	assert(Skin::ParseFormat("(0!32-127)").charsPerRow == 32);  // garbled: no division by zero
+	assert(Skin::ParseFormat("(x!32-127)").charsPerRow == 32);
 
 	assert(s.Find("BackGround")->Pix("pixmap").w == -1);  // whole image
 	printf("skin_test: ok (%zu elements)\n", s.Elements().size());

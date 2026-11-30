@@ -27,6 +27,7 @@
 #include "PlaylistWindow.h"
 #include "playlist.h"
 #include "VideoWindow.h"
+#include "geometry.h"
 #include "runtime.h"
 
 static const char* kSignature = "application/x-vnd.xine-player";
@@ -43,7 +44,7 @@ public:
 	bool QuitRequested() override;
 
 private:
-	bool PlayEntry(int index);
+	bool PlayEntry(int index, int step = 1);  // a failing entry is skipped in step's direction
 	void AddAndPlay(const std::vector<std::string>& mrls);  // plays the first one added
 	void SendPlaylist();
 	void ShowFilePanel(BFilePanel*& panel, file_panel_mode mode, uint32 what, bool multiple);
@@ -166,22 +167,23 @@ void App::RefsReceived(BMessage* m)
 		fPending.insert(fPending.end(), mrls.begin(), mrls.end());
 }
 
-bool App::PlayEntry(int index)
+bool App::PlayEntry(int index, int step)
 {
-	if (index < 0 || index >= (int)fPlaylist.mrls.size())
-		return false;
-	fPlaylist.current = index;
-	fStarted++;
-	SendPlaylist();
-	const char* mrl = fPlaylist.mrls[index].c_str();
-	if (!fPlayer.Open(mrl))
-		return false;
-	fVideo->Lock();
-	fVideo->SetTitle((std::string("xine: ") + mrl).c_str());
-	fVideo->Unlock();
-	fPlayer.Play();
-	UpdatePanel();
-	return true;
+	for (; index >= 0 && index < (int)fPlaylist.mrls.size(); index += step) {
+		fPlaylist.current = index;
+		fStarted++;
+		SendPlaylist();
+		const char* mrl = fPlaylist.mrls[index].c_str();
+		if (!fPlayer.Open(mrl))
+			continue;
+		fVideo->Lock();
+		fVideo->SetTitle((std::string("xine: ") + mrl).c_str());
+		fVideo->Unlock();
+		fPlayer.Play();
+		UpdatePanel();
+		return true;
+	}
+	return false;
 }
 
 void App::AddAndPlay(const std::vector<std::string>& mrls)
@@ -265,6 +267,8 @@ void App::Snapshot()
 	status_t err = BTranslatorRoster::Default()->Translate(&stream, NULL, NULL, &out, B_PNG_FORMAT);
 	BBitmap* detached;
 	stream.DetachBitmap(&detached);
+	if (err != B_OK)
+		BEntry(name.c_str()).Remove();  // no empty file left behind
 	// shortcut: reported on stderr; xine-ui shows "File written" on screen
 	fprintf(stderr, err == B_OK ? "xine: snapshot written to %s\n" : "xine: can't write %s\n", name.c_str());
 }
@@ -349,7 +353,7 @@ void App::MessageReceived(BMessage* m)
 			return;
 		case kCmdOpen: ShowFilePanel(fOpenPanel, B_OPEN_PANEL, B_REFS_RECEIVED, true); return;
 		case kCmdNext: PlayEntry(fPlaylist.current + 1); break;
-		case kCmdPrev: PlayEntry(fPlaylist.current - 1); break;
+		case kCmdPrev: PlayEntry(fPlaylist.current - 1, -1); break;
 		case kCmdAutoPlay: {
 			// xine-ui: the source's discs/channels become the playlist
 			std::vector<std::string> mrls = fPlayer.AutoplayMrls(m->GetString("label", ""));
@@ -452,12 +456,6 @@ void App::MessageReceived(BMessage* m)
 					"OK", NULL, NULL, B_WIDTH_AS_USUAL, B_STOP_ALERT))->Go(NULL);
 			return;
 		}
-		case kCmdNotYet: {
-			const char* name = "?";
-			m->FindString("name", &name);
-			fprintf(stderr, "xine: %s is not ported yet\n", name);
-			return;
-		}
 		case kMsgPlaybackFinished: {
 			// xine reports the end when the last audio is queued, not heard: opening the next
 			// entry now would cut the ~200 ms still in the audio ring
@@ -475,9 +473,11 @@ void App::MessageReceived(BMessage* m)
 			int32 w, h;
 			if (m->FindInt32("width", &w) == B_OK && m->FindInt32("height", &h) == B_OK
 				&& w > 0 && h > 0) {
+				// xine-ui sizes the window to the picture as shown, e.g. 1024x576 for a 16:9 DVD
+				int dw = DisplayWidth(w, h, m->GetInt32("aspect", 0));
 				fVideo->Lock();
 				if (!fVideo->FullScreen())
-					fVideo->ResizeTo(w - 1, h - 1);  // xine-ui sizes the window to the video
+					fVideo->ResizeTo(dw - 1, h - 1);
 				fVideo->Unlock();
 			}
 			return;
@@ -492,13 +492,13 @@ void App::MessageReceived(BMessage* m)
 bool App::QuitRequested()
 {
 	// stop the engine before the windows go, so the video thread lets go of them
+	// shut xine down before the windows go: its video thread calls into the video view
+	// even when stopped. Every window agrees to close once gAppQuitting is set
 	gAppQuitting = true;
 	fPlayer.Stop();
 	fPlayer.SaveConfig();
-	if (BApplication::QuitRequested())
-		return true;
-	gAppQuitting = false;
-	return false;
+	fPlayer.Close();
+	return BApplication::QuitRequested();
 }
 
 int main()

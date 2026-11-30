@@ -70,6 +70,8 @@ PixFormat Skin::ParseFormat(const std::string& s)
 	t = Trim(t);
 	size_t bang = t.find('!');
 	f.charsPerRow = atoi(t.substr(0, bang).c_str());
+	if (f.charsPerRow < 1)  // a garbled number would divide by zero when drawing
+		f.charsPerRow = 32;
 	f.ranges.clear();
 	while (bang != std::string::npos) {
 		size_t next = t.find('!', bang + 1);

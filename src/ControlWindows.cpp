@@ -78,25 +78,13 @@ VideoControlWindow::VideoControlWindow(const Skin& skin, SkinPainter& painter, P
 		Add(kVideo[i].label, Widget::kLabel, 0, kVideo[i].text);
 	}
 	Add("CtlSkLbl", Widget::kLabel, 0, "Choose a Skin");
-	// the skin browser; nothing to scroll with one skin, so the scroll bars show no paddle
-	const char* browser[] = {"CtlSkUp", "SliderCtlSk", "CtlSkDn", "CtlSkLeft", "SliderHCtlSk", "CtlSkRight"};
-	for (const char* name : browser) {
-		Widget* w = Add(name, strstr(name, "Slider") ? Widget::kSlider : Widget::kButton);
-		if (w && w->kind == Widget::kSlider)
-			w->enabled = false;
-	}
-	const SkinElement* item = skin.Find("CtlSkItemBtn");
-	if (item) {
-		int h = painter.Frame(*item).IntegerHeight() + 1;
-		for (int i = 0; i < item->GetInt("browser.entries"); i++) {
-			Widget* r = Add("CtlSkItemBtn", Widget::kLabelButton);
-			r->dy = i * (h + 1);
-			// shortcut: only the bundled skin is listed, and choosing it does nothing; list
-			// data/skins and re-skin the windows when more skins are shipped
-			r->text = i == 0 ? "xinetic" : "";
-			r->enabled = false;
-		}
-	}
+	// shortcut: only the bundled skin is listed, and choosing it does nothing; list
+	// data/skins and re-skin the windows when more skins are shipped
+	static const char* const kList[] = {"CtlSkItemBtn", "CtlSkUp", "SliderCtlSk", "CtlSkDn", "CtlSkLeft",
+		"SliderHCtlSk", "CtlSkRight"};
+	fSkins.Build(fView, skin, kList);
+	fSkins.items = {"xinetic"};
+	fSkins.Layout();
 	Add("CtlDismiss", Widget::kLabelButton, kDismiss, "Dismiss");
 }
 
@@ -120,6 +108,8 @@ void VideoControlWindow::Show()
 
 void VideoControlWindow::MessageReceived(BMessage* m)
 {
+	if (fSkins.Handle(m) != SkinList::kNone)
+		return;
 	switch (m->what) {
 		case kSlide: {
 			int i = m->GetInt32("index", 0);
