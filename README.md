@@ -8,6 +8,17 @@ layout.
 
 It needs xine-lib with the Haiku audio and video output plugins (`haiku` branch of the xine-lib port).
 
+## Screenshots
+
+![The panel over the video window, playing](docs/screenshots/haiku-playing.png)
+The panel and the video window on Haiku R1/beta6, playing a test clip.
+
+![Playlist editor and MRL browser](docs/screenshots/haiku-playlist-mrl.png)
+The playlist editor and the MRL browser, drawn from xine-ui's xinetic skin.
+
+![Video control window](docs/screenshots/haiku-video-control.png)
+The video control window; saturation, brightness and contrast are what the Haiku video output offers.
+
 ## Status
 
 | Part | State |
