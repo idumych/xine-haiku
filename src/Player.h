@@ -48,6 +48,7 @@ public:
 	bool PosLength(int* pos, int* msecs, int* length) const;
 	int Speed() const;
 	int Status() const;
+	bool HasVideo() const { return fStream && xine_get_stream_info(fStream, XINE_STREAM_INFO_HAS_VIDEO); }
 	const std::string& Mrl() const { return fMrl; }
 	void Expose();
 	// input plugins that can list folders, and what they list at origin (dirs flagged)

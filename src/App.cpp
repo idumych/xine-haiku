@@ -178,6 +178,7 @@ bool App::PlayEntry(int index, int step)
 			continue;
 		fVideo->Lock();
 		fVideo->SetTitle((std::string("xine: ") + mrl).c_str());
+		fVideo->View()->Invalidate();  // black until the new stream's first frame, or for good without video
 		fVideo->Unlock();
 		fPlayer.Play();
 		UpdatePanel();

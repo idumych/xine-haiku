@@ -24,7 +24,8 @@ void VideoView::AttachedToWindow()
 
 void VideoView::Draw(BRect)
 {
-	if (fPlayer && fPlayer->Status() == XINE_STATUS_PLAY)
+	// an audio-only stream must not keep showing the previous video's last frame
+	if (fPlayer && fPlayer->Status() == XINE_STATUS_PLAY && fPlayer->HasVideo())
 		fPlayer->Expose();
 	else {
 		SetHighColor(0, 0, 0);
